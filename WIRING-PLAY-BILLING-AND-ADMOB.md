@@ -122,7 +122,15 @@ Verified 2026-11-26 by simulating every step locally up to the Gradle
 compile, and by real runs since: run #2 (Nov 26) built an unsigned AAB
 (no keystore yet), run #3 (Nov 28) built a SIGNED 12 MB release AAB
 once the four secrets below were set. The Gradle compile works on the
-GitHub runner.
+GitHub runner. Run #4 (Nov 29) built a SIGNED 12 MB release AAB,
+versionCode 4, with the real RevenueCat key — published as internal-testing
+release 4, and the Starter Pack purchase was verified live in it. A
+2026-11-29 code pass renamed the last visible "Harbor" labels (Harbor
+Store → Tide & Tally Store, Harbor Pearl → Tide Pearl, Harbor Co-op →
+Tide Co-op) and added a purchase in-flight guard: a second tap while a
+billing flow is open now shows a message instead of looking dead, with a
+90s watchdog if the purchase promise never settles. It ships in the next
+build (run #5).
 
 ### Signing the release AAB (done Nov 28, 2026)
 

@@ -254,7 +254,7 @@
           </button>
           <button id="ad-pearls-btn" type="button" class="p-3 rounded-xl bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 text-left transition active:scale-95 cursor-pointer">
             <div class="text-xs font-bold text-fuchsia-700">🎬 Watch Ad</div>
-            <div class="text-sm font-bold text-slate-900 mt-0.5">+1 Harbor Pearl 💎</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">+1 Tide Pearl 💎</div>
             <div class="text-[11px] text-slate-600 mt-0.5">Use for quotas &amp; instant trips</div>
           </button>
         </div>
@@ -263,7 +263,7 @@
       <section class="bg-white/95 border border-amber-200 rounded-2xl p-4 shadow-md">
         <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span>🛍️</span> Harbor Store
+            <span>🛍️</span> Tide &amp; Tally Store
           </h2>
           <span id="billing-badge" class="text-[11px] text-amber-700 font-semibold">Web preview</span>
         </div>
@@ -439,6 +439,24 @@
     let monetizationReady = false;
     let monetizationError = '';
     let adRewardEarned = false;
+    // Guard against a second billing flow launching while one is still open:
+    // Play rejects the second launch and the tap looks dead, so block it with
+    // a visible message instead. The 90s watchdog recovers the flag if the
+    // purchase promise never settles (a cancelled flow that never calls back).
+    let purchaseInFlight = false;
+    let purchaseAttemptId = 0;
+    function beginPurchaseFlow() {
+      purchaseInFlight = true;
+      const id = ++purchaseAttemptId;
+      setTimeout(() => {
+        if (purchaseInFlight && purchaseAttemptId === id) {
+          purchaseInFlight = false;
+          setStatus("The store didn't respond - try again.");
+          render();
+        }
+      }, 90000);
+    }
+    function endPurchaseFlow() { purchaseInFlight = false; render(); }
 
     function isNativeApp() {
       try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
@@ -511,6 +529,9 @@
       if (state.starterPackOwned) return;
       const Purchases = getPurchasesPlugin();
       if (!Purchases || !monetizationReady) { setStatus(monetizationError || 'Store is not ready yet — try again in a moment.'); return; }
+      if (purchaseInFlight) { setStatus('A purchase is already open - finish or cancel it first.'); return; }
+      beginPurchaseFlow();
+      setStatus('Opening the store...');
       try {
         const offerings = await Purchases.getOfferings();
         const pkg = findPackage(offerings, MONETIZATION.productStarter);
@@ -530,6 +551,8 @@
       } catch (err) {
         if (err && (err.userCancelled || (err.code && String(err.code).indexOf('CANCEL') !== -1))) { setStatus('Purchase cancelled.'); return; }
         setStatus('Purchase failed — no charge was made. Try again.');
+      } finally {
+        endPurchaseFlow();
       }
     }
 
@@ -541,6 +564,9 @@
       }
       const Purchases = getPurchasesPlugin();
       if (!Purchases || !monetizationReady) { setStatus(monetizationError || 'Store is not ready yet — try again in a moment.'); return; }
+      if (purchaseInFlight) { setStatus('A purchase is already open - finish or cancel it first.'); return; }
+      beginPurchaseFlow();
+      setStatus('Opening the store...');
       try {
         const offerings = await Purchases.getOfferings();
         const pkg = findPackage(offerings, MONETIZATION.productPass);
@@ -559,6 +585,8 @@
       } catch (err) {
         if (err && (err.userCancelled || (err.code && String(err.code).indexOf('CANCEL') !== -1))) { setStatus('Purchase cancelled.'); return; }
         setStatus('Purchase failed — no charge was made. Try again.');
+      } finally {
+        endPurchaseFlow();
       }
     }
 
@@ -566,11 +594,13 @@
       if (!isNativeApp()) { setStatus('Restore is only in the Google Play app.'); return; }
       const Purchases = getPurchasesPlugin();
       if (!Purchases || !monetizationReady) { setStatus(monetizationError || 'Store is not ready yet.'); return; }
+      if (purchaseInFlight) { setStatus('A purchase is already open - finish or cancel it first.'); return; }
+      beginPurchaseFlow();
       try {
         await Purchases.restorePurchases();
         await syncEntitlements();
         setStatus(state.starterPackOwned || state.captainsPass ? 'Purchases restored.' : 'No purchases found to restore.');
-      } catch (e) { setStatus('Restore failed — try again.'); }
+      } catch (e) { setStatus('Restore failed — try again.'); } finally { endPurchaseFlow(); }
     }
 
     function grantAdReward(rewardType) {
@@ -579,7 +609,7 @@
         const now = Date.now();
         state.expeditions.forEach((exp) => { if (exp.status === 'at_sea') exp.endsAt = now + Math.round(Math.max(0, exp.endsAt - now) * 0.5); });
         setStatus('🎬 Active fleet trip times cut by 50%!');
-      } else if (rewardType === 'pearls') { state.pearls += 1; setStatus('🎬 +1 Harbor Pearl 💎!'); }
+      } else if (rewardType === 'pearls') { state.pearls += 1; setStatus('🎬 +1 Tide Pearl 💎!'); }
       state.adsWatchedToday = (state.adsWatchedToday || 0) + 1;
       buzz(); playTone(784, 0.15, 'sine');
       saveGame(); render();
@@ -676,7 +706,7 @@
     ];
 
     const PROCESSORS = {
-      coop: { id: 'coop', name: 'Harbor Co-op', icon: '🤝', specialtyText: 'Fair rates on all catch', multipliers: { clam: 1.0, rockfish: 1.0, crab: 1.0, halibut: 1.0, tuna: 1.0 } },
+      coop: { id: 'coop', name: 'Tide Co-op', icon: '🤝', specialtyText: 'Fair rates on all catch', multipliers: { clam: 1.0, rockfish: 1.0, crab: 1.0, halibut: 1.0, tuna: 1.0 } },
       shellfish: { id: 'shellfish', name: 'Pacific Shellfish', icon: '🦪', specialtyText: '+20% Clams & Crab, -15% Finfish', multipliers: { clam: 1.2, rockfish: 0.85, crab: 1.2, halibut: 0.85, tuna: 0.85 } },
       cascadia: { id: 'cascadia', name: 'Cascadia Fresh', icon: '🐟', specialtyText: '+25% Finfish, -10% Shellfish', multipliers: { clam: 0.9, rockfish: 1.25, crab: 0.9, halibut: 1.25, tuna: 1.25 } }
     };
