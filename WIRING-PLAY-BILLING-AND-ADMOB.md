@@ -119,19 +119,19 @@ inject the AdMob App ID into `AndroidManifest.xml`, then run Gradle
 committed to the repo — the workflow regenerates it each run.
 
 Verified 2026-11-26 by simulating every step locally up to the Gradle
-compile: `npm ci` works from the committed `package-lock.json`, `cap add`
-+ `cap sync` find both plugins, the version bump applies, and the AdMob
-App ID lands in the manifest. The Gradle compile itself is the one step
-not yet run anywhere — it needs the Android SDK, which the GitHub runner
-has preinstalled. The first workflow run is the real test of that step;
-if Gradle fails, its log will say which dependency or SDK piece is missing.
+compile, and by real runs since: run #2 (Nov 26) built an unsigned AAB
+(no keystore yet), run #3 (Nov 28) built a SIGNED 12 MB release AAB
+once the four secrets below were set. The Gradle compile works on the
+GitHub runner.
 
-### Signing the release AAB (one-time setup, still manual)
+### Signing the release AAB (done Nov 28, 2026)
 
 The workflow signs the AAB only when these four repository secrets exist
 (Settings > Secrets and variables > Actions). Without them it builds an
 unsigned AAB and says so in the run summary — Play Console will reject
-an unsigned AAB.
+an unsigned AAB. All four secrets are set (Nov 28, 2026); the keystore
+(alias `tide-and-tally`, RSA 2048, 10,000 days) was created Nov 27, 2026
+and the `.jks` file is kept as a backup.
 
 - `ANDROID_KEYSTORE_BASE64` — base64 of the upload keystore file
 - `ANDROID_KEY_ALIAS` — key alias inside the keystore
