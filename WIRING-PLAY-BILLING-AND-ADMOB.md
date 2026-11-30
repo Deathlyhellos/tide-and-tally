@@ -90,8 +90,18 @@ Notes:
 
 ## 4. AdMob — separate from RevenueCat
 
-- Create an AdMob account (if none), then an app for Tide & Tally, then a
-  **rewarded** ad unit. Note the App ID (`ca-app-pub-…`) and the ad unit ID.
+- AdMob account CREATED Nov 29, 2026 (new account, Publisher ID
+  pub-4980365226019557, CAD, Atlantic time). No payment info entered yet.
+- Production app + rewarded unit (created Nov 29, 2026):
+  - App ID: `ca-app-pub-4980365226019557~7122305831`
+  - Rewarded ad unit "Rewarded": `ca-app-pub-4980365226019557/2042590739`
+  - The app was added manually (not found in Play search — internal testing
+    only), so it is unlinked from the store listing for now; link it once
+    the app is published/findable.
+- Account under review Nov 29 ("We're reviewing your info", up to 24h) and
+  the app shows "Requires review". AdMob warns payment setup is incomplete
+  and the app review will stay on hold until payment information is added
+  in AdMob (Payments) — Matt must do that himself.
 - The code currently uses Google's test rewarded unit
   `ca-app-pub-3940256099942544/5224354917` with `admobTestMode: true`.
   Before release: replace it with the production unit ID in `index.html`,
@@ -100,6 +110,10 @@ Notes:
   `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
   android:value="ca-app-pub-…"/>` (added by `cap sync` / the AdMob plugin
   setup — verify it is there in Android Studio).
+  Do the swap when cutting the PRODUCTION build, not before — internal
+  testing stays on the test unit so Matt's own ad views are never real
+  impressions. Register his device as a test device in AdMob before
+  testing the production build.
 - Never tap your own production ads, and never use production ad units
   while testing — that can get the AdMob account suspended.
 
