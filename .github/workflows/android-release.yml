@@ -152,4 +152,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tide-and-tally-release-aab
-          path: android/app/build/outputs/bundle/release/
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            !**/*.jks
+            !**/signingKey.jks
